@@ -1,0 +1,138 @@
+name: pipeline_acta
+run-name: ${{ inputs.request_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "Identificador de la corrida (lo genera la app)"
+        required: true
+        type: string
+      pdf_path:
+        description: "Ruta del acta en la rama entradas (inbox/<request_id>.pdf)"
+        required: true
+        type: string
+
+permissions:
+  contents: write   # escribir en la rama lake; nada más
+
+jobs:
+  acta:
+    runs-on: ubuntu-latest          # runner estándar gratuito en repos públicos; nunca runners "larger"
+    timeout-minutes: 30
+    services:
+      kafka:
+        image: apache/kafka:3.9.0
+        ports:
+          - 9092:9092
+        env:
+          KAFKA_NODE_ID: 1
+          KAFKA_PROCESS_ROLES: broker,controller
+          KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+          KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+          KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+          KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+          KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+          KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+          KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+          KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+          KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+          KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+          KAFKA_NUM_PARTITIONS: 1
+    env:
+      RADAR_PERFIL: local
+      PYTHONPATH: ${{ github.workspace }}
+      REQUEST_ID: ${{ inputs.request_id }}
+      PDF_PATH: ${{ inputs.pdf_path }}
+      GOLD_TAG: ${{ vars.GOLD_TAG || 'gold-v1' }}
+      RADAR_SAL_RUC: ${{ secrets.RADAR_SAL_RUC }}
+      SPARK_SUBMIT: spark-submit --driver-memory 8g
+      PAQUETE_KAFKA: org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Caché de paquetes de Spark
+        uses: actions/cache@v4
+        with:
+          path: ~/.ivy2
+          key: ivy-spark-sql-kafka-3.5.1
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: 1 Ingreso
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m src.streaming.ingreso
+
+      - name: 2 Extracción
+        run: python -m src.extraccion.extraer_acta --pdf "$RUN_DIR/entrada.pdf" --request-id "$REQUEST_ID" --salida "$RUN_DIR/evento.json" --registrar
+
+      - name: 3 Limpieza
+        run: |
+          set +e
+          python -m src.streaming.productor_kafka --evento "$RUN_DIR/evento.json" --request-id "$REQUEST_ID"
+          codigo=$?
+          set -e
+          if [ "$codigo" -eq 0 ]; then
+            FUENTE=kafka
+            $SPARK_SUBMIT --packages "$PAQUETE_KAFKA" src/streaming/consumidor_spark.py --etapa limpieza --fuente kafka --request-id "$REQUEST_ID"
+          elif [ "$codigo" -eq 2 ]; then
+            echo "::warning::Kafka no respondió; plan B con la fuente de archivos y el mismo esquema"
+            FUENTE=archivos
+            ENTRADA=$(python -c "from src.comun import rutas; print(rutas.streaming('entrada_archivos'))")
+            mkdir -p "$ENTRADA" && cp "$RUN_DIR/evento.json" "$ENTRADA/$REQUEST_ID.json"
+            $SPARK_SUBMIT src/streaming/consumidor_spark.py --etapa limpieza --fuente archivos --request-id "$REQUEST_ID"
+          else
+            exit "$codigo"
+          fi
+          echo "FUENTE=$FUENTE" >> "$GITHUB_ENV"
+
+      - name: 4 Procesamiento
+        run: $SPARK_SUBMIT src/streaming/consumidor_spark.py --etapa procesamiento --request-id "$REQUEST_ID"
+
+      - name: 5 Almacenamiento
+        run: $SPARK_SUBMIT src/streaming/consumidor_spark.py --etapa almacenamiento --request-id "$REQUEST_ID"
+
+      - name: 6 Análisis
+        run: $SPARK_SUBMIT src/streaming/consumidor_spark.py --etapa analisis --request-id "$REQUEST_ID"
+
+      - name: 7 Resultados
+        env:
+          GCP_SA_JSON: ${{ secrets.GCP_SA_JSON }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+        run: |
+          $SPARK_SUBMIT src/streaming/consumidor_spark.py --etapa resultados --fuente "$FUENTE" --request-id "$REQUEST_ID"
+          if [ -f src/consumo/exportar_sheets.py ]; then
+            python -m src.consumo.exportar_sheets --request-id "$REQUEST_ID"
+          fi
+
+      - name: 8 Publicación
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin lake; then
+            git worktree add /tmp/lake FETCH_HEAD
+            cd /tmp/lake && git checkout -B lake && cd -
+          else
+            git worktree add --detach /tmp/lake
+            cd /tmp/lake && git checkout --orphan lake && git rm -rfq . && cd -
+          fi
+          python -m src.streaming.publicar_lake --request-id "$REQUEST_ID" --destino /tmp/lake
+          cd /tmp/lake
+          git add -A
+          git commit -qm "Corrida $REQUEST_ID"
+          for intento in 1 2 3; do
+            git push origin lake && break
+            git pull --rebase origin lake
+          done
