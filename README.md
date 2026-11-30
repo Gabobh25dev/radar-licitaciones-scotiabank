@@ -101,13 +101,15 @@ start-dfs.sh && start-yarn.sh
 export RADAR_PERFIL=hdfs
 python -m src.comun.rutas                                   # muestra las rutas del perfil activo
 
-# 1. Descarga a bronze con SHA-256 (URL tomadas del portal de cada fuente)
-python -m src.batch.descargar --fuente ocds  --anio 2025 --url "<URL del CSV OCDS 2025>"
-python -m src.batch.descargar --fuente ocds  --anio 2024 --url "<URL del CSV OCDS 2024>"
-python -m src.batch.descargar --fuente ocds  --anio 2023 --url "<URL del CSV OCDS 2023>"
-python -m src.batch.descargar --fuente sunat --url "<URL del padrón reducido>"
+# 1. Descarga a bronze con SHA-256. OCDS: archivos anuales JSON Lines del OCP Data Registry
+#    (réplica del portal del OECE). Cada archivo agrupa procesos por su última actualización, así que
+#    para tener completas las adjudicaciones 2023-2025 se bajan los archivos 2023 a 2026.
+for a in 2023 2024 2025 2026; do
+  python -m src.batch.descargar --fuente ocds --anio $a --url "https://data.open-contracting.org/es/publication/135/download?name=$a.jsonl.gz"
+done
+python -m src.batch.descargar --fuente sunat --url "https://www2.sunat.gob.pe/padron_reducido_ruc.zip"
 
-# 2. Columnas reales del OCDS → completar src/batch/columnas_ocds.py
+# 2. (Opcional) Esquema real del OCDS; las rutas ya están en src/batch/columnas_ocds.py
 spark-submit --master yarn src/batch/inspeccionar_ocds.py
 
 # 3. Pipeline batch completo: bronze → silver → gold, calidad, línea base y volumen
@@ -125,19 +127,24 @@ spark-submit --master yarn src/modelo/evaluar.py            # imprime la tabla d
 
 # 6. Publicar la vista gold para la capa de velocidad
 python -m src.batch.empaquetar_gold
-gh release create gold-v1 release/*.zip --title "gold-v1" --notes "Vista batch"
+python -m src.batch.publicar_release --repo <usuario>/<repositorio> --tag gold-v1   # usa GITHUB_TOKEN
 ```
 
 ### Columnas reales del OCDS
 
-| Concepto | Columna en el archivo descargado |
+Verificadas sobre los archivos 2023 a 2026 (JSON del estándar OCDS 1.1). Grano de silver: una adjudicación a un proveedor.
+
+| Concepto | Campo en el archivo descargado |
 |---|---|
-| Identificador del proceso (ocid) | [COLUMNA OCDS: ocid] |
-| RUC del proveedor ganador | [COLUMNA OCDS: RUC del proveedor] |
-| Monto adjudicado | [COLUMNA OCDS: monto adjudicado] |
-| Fecha de la buena pro | [COLUMNA OCDS: fecha de adjudicación] |
-| Clasificación del ítem | [COLUMNA OCDS: clasificación del ítem] |
-| Departamento | [COLUMNA OCDS: departamento] |
+| Identificador del proceso (ocid) | `ocid` |
+| Nomenclatura | `tender.title` |
+| RUC del proveedor ganador | `awards[].suppliers[].id` (`PE-RUC-<11 dígitos>`; los consorcios traen un código SEACE y se rechazan por RUC inválido) |
+| Monto adjudicado | `awards[].value.amount` y `awards[].value.currency` |
+| Fecha de la buena pro | `awards[].date` |
+| Clasificación del ítem | segmento UNSPSC de `awards[].items[0].additionalClassifications` (o del código CUBSO) |
+| Departamento de la entidad | `parties[rol buyer].address.department` |
+
+Periodo analizado: buena pro entre el 1/1/2023 y el 31/12/2025 (`negocio.periodo_inicio` y `periodo_fin` en `config/rutas.yaml`).
 
 ## Capa de velocidad (GitHub Actions)
 

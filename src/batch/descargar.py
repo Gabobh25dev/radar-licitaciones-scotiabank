@@ -7,7 +7,8 @@ Uso:
   python -m src.batch.descargar --fuente sunat --archivo ~/Descargas/padron_reducido_ruc.zip --url "<URL>"
 
 Bronze: <raiz>/bronze/ocds/anio=AAAA/<archivo> y <raiz>/bronze/sunat/fecha=AAAA-MM-DD/<archivo>.
-El original nunca se sobrescribe. Cada descarga se registra en metadatos/descargas.csv.
+El original nunca se sobrescribe. Cada descarga se registra en metadatos/descargas.csv;
+src/batch/volumen_fuentes.py la cruza con los conteos de bronze y escribe metadatos/ficha_procedencia.csv.
 """
 from __future__ import annotations
 
@@ -31,9 +32,17 @@ from src.comun.run_log import ahora, registrar_batch  # noqa: E402
 CARPETA_LOCAL = Path("data")
 
 
+def nombre_desde_url(url: str, fuente: str) -> str:
+    """Usa el parámetro name= si existe (p. ej. .../download?name=2025.jsonl.gz) o el último tramo de la ruta."""
+    from urllib.parse import parse_qs, urlparse
+    u = urlparse(url)
+    nombre = parse_qs(u.query).get("name", [""])[0] or u.path.rstrip("/").split("/")[-1]
+    return Path(nombre).name or f"{fuente}.dat"
+
+
 def descargar(url: str, destino: Path) -> None:
     import requests
-    with requests.get(url, stream=True, timeout=120) as r:  # verify=True por defecto: no se desactiva TLS
+    with requests.get(url, stream=True, timeout=300, headers={"User-Agent": "radar-licitaciones/1.0"}) as r:  # verify=True por defecto: no se desactiva TLS
         r.raise_for_status()
         with open(destino, "wb") as f:
             for bloque in r.iter_content(1 << 20):
@@ -85,7 +94,7 @@ def main():
             shutil.copy2(a.archivo, local)
         via = "navegador"
     else:
-        local = carpeta / (a.url.rstrip("/").split("/")[-1].split("?")[0] or f"{a.fuente}.dat")
+        local = carpeta / nombre_desde_url(a.url, a.fuente)
         descargar(a.url, local)
         via = "script (requests, TLS verificado)"
 

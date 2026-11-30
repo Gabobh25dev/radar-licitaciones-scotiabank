@@ -2,7 +2,7 @@
 
 Genera en release/:
   perfil_proveedor.zip  → gold/perfil_proveedor
-  sunat.zip             → silver/sunat (RUC 10 ya seudonimizado, nombres de personas naturales ocultos)
+  sunat.zip             → gold/sunat_servicio guardado como silver/sunat (RUC 10 seudonimizado, sin nombres)
   modelos.zip           → gold/modelos (modelos MLlib, clasificador de rubro y umbrales)
 Las rutas dentro del zip son relativas a la raíz del lago, así en Actions se descomprimen en lake/.
 
@@ -18,12 +18,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.comun import rutas  # noqa: E402
 
-PAQUETES = {"perfil_proveedor": ["perfil_proveedor"], "sunat": ["sunat"], "modelos": ["modelos"]}
+# paquete → [(tabla de origen, tabla cuya ruta relativa se usa dentro del zip)]
+# sunat.zip lleva gold/sunat_servicio (sin nombres) en la ruta de silver/sunat, que es la que lee Actions.
+PAQUETES = {"perfil_proveedor": [("perfil_proveedor", "perfil_proveedor")],
+            "sunat": [("sunat_servicio", "sunat")],
+            "modelos": [("modelos", "modelos")]}
 
 
-def traer(tabla: str, destino: Path) -> bool:
+def traer(tabla: str, destino: Path, como: str | None = None) -> bool:
     origen = rutas.ruta(tabla)
-    relativo = rutas.cargar_config()["tablas"][tabla]
+    relativo = rutas.cargar_config()["tablas"][como or tabla]
     local = destino / relativo
     local.parent.mkdir(parents=True, exist_ok=True)
     if rutas.es_remoto(origen):
@@ -41,7 +45,7 @@ def main():
     for nombre, tablas in PAQUETES.items():
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            ok = [t for t in tablas if traer(t, tmp)]
+            ok = [t for t, como in tablas if traer(t, tmp, como)]
             if not ok:
                 print(f"Se omite {nombre}.zip: no existe todavía.")
                 continue

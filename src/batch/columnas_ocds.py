@@ -1,44 +1,69 @@
 """Diccionario único de columnas de las fuentes.
 
-Los nombres reales del OCDS se completan después de correr src/batch/inspeccionar_ocds.py
-sobre el archivo descargado. Mientras un valor tenga el marcador [COLUMNA OCDS: …], los
-scripts se detienen con un mensaje claro en lugar de inventar una columna.
+OCDS (OECE). La descarga masiva por año es JSON Lines comprimido con gzip: una línea por proceso
+de contratación (compiled release del estándar OCDS 1.1). Los nombres de abajo se verificaron
+sobre los archivos reales 2023 a 2026 descargados el 30/11/2026 (inspeccionar_ocds.py imprime el
+esquema completo). Grano de silver: una adjudicación (award) a un proveedor.
+
+Padrón reducido del RUC (SUNAT). Texto separado por «|», ISO-8859-1, 15 campos por línea con «|»
+final. Los cinco primeros son RUC, nombre o razón social, estado, condición de domicilio y ubigeo.
 """
 from __future__ import annotations
 
 MARCADOR = "[COLUMNA OCDS"
 
-# Columna lógica del proyecto → nombre de la columna en el CSV del OCDS
+# Columna lógica del proyecto → ruta del campo en el JSON del OCDS (verificada en los archivos reales)
 OCDS = {
-    "ocid": "[COLUMNA OCDS: identificador ocid del proceso]",
-    "nomenclatura": "[COLUMNA OCDS: nomenclatura del procedimiento]",
-    "entidad": "[COLUMNA OCDS: nombre de la entidad contratante (buyer)]",
-    "item": "[COLUMNA OCDS: identificador del ítem o de la adjudicación]",
-    "descripcion": "[COLUMNA OCDS: descripción del ítem u objeto]",
-    "ruc_proveedor": "[COLUMNA OCDS: RUC del proveedor ganador, p. ej. PE-RUC-…]",
-    "nombre_proveedor": "[COLUMNA OCDS: nombre del proveedor ganador]",
-    "monto": "[COLUMNA OCDS: monto adjudicado]",
-    "moneda": "[COLUMNA OCDS: moneda del monto adjudicado]",
-    "fecha_buena_pro": "[COLUMNA OCDS: fecha de la adjudicación]",
-    "categoria": "[COLUMNA OCDS: categoría principal (bienes, servicios u obras)]",
-    "clasificacion": "[COLUMNA OCDS: clasificación del ítem]",
-    "departamento": "[COLUMNA OCDS: departamento de la entidad]",
-    "estado_adjudicacion": "[COLUMNA OCDS: estado de la adjudicación]",
+    "ocid": "ocid",
+    "nomenclatura": "tender.title",                       # p. ej. AS-SM-12-2025-MPT/CS-1
+    "entidad": "buyer.name",
+    "item": "awards[].id",                                # identificador de la adjudicación
+    "descripcion": "awards[].items[0].description",
+    "ruc_proveedor": "awards[].suppliers[].id",           # PE-RUC-20xxxxxxxxx; los consorcios traen un código SEACE
+    "nombre_proveedor": "awards[].suppliers[].name",
+    "monto": "awards[].value.amount",
+    "moneda": "awards[].value.currency",
+    "fecha_buena_pro": "awards[].date",                   # ISO 8601 con zona -05:00
+    "categoria": "tender.mainProcurementCategory",        # goods, services, works
+    "clasificacion": "segmento UNSPSC (2 dígitos) de awards[].items[0].additionalClassifications[scheme=UNSPSC].id; "
+                     "si falta, de los 8 primeros dígitos de awards[].items[0].classification.id (CUBSO)",
+    "departamento": "parties[roles contiene buyer].address.department",
+    "estado_adjudicacion": "awards[].status",             # el OECE no lo publica (nulo en 2023-2026)
 }
 
-# Columnas que se usan si existen; si quedan con marcador, se omiten sin detener el pipeline
-OCDS_OPCIONALES = {
-    "es_mype": "[COLUMNA OCDS: indicador MYPE del proveedor, si existe]",
-    "fecha_contrato": "[COLUMNA OCDS: fecha de firma del contrato, si existe]",
-}
+# El OCDS del OECE no publica un indicador MYPE ni fecha de contrato por adjudicación en este grano
+OCDS_OPCIONALES: dict[str, str] = {}
 
-# Opciones de lectura del CSV del OCDS (verificar con inspeccionar_ocds.py)
-LECTURA_OCDS = {"header": "true", "sep": ",", "encoding": "UTF-8", "multiLine": "true", "escape": '"'}
-
-# Padrón reducido del RUC (SUNAT). Los cinco primeros campos son los que documenta la SUNAT:
-# RUC, nombre o razón social, estado, condición de domicilio y ubigeo. Se toman por posición.
-LECTURA_SUNAT = {"header": "true", "sep": "|", "encoding": "ISO-8859-1"}
+# Padrón de la SUNAT: sin encabezado (la primera línea se descarta porque «RUC» no pasa la validación)
+# y sin comillas (algunas razones sociales llevan comillas sueltas).
+LECTURA_SUNAT = {"header": "false", "sep": "|", "encoding": "ISO-8859-1", "quote": ""}
 POSICIONES_SUNAT = {"ruc": 0, "nombre": 1, "estado": 2, "condicion": 3, "ubigeo": 4}
+
+
+def esquema_ocds():
+    """Solo los campos que usa el pipeline; Spark ignora el resto del JSON."""
+    from pyspark.sql import types as T
+    S = T.StringType()
+    clasif = T.StructType([T.StructField("id", S), T.StructField("scheme", S), T.StructField("description", S)])
+    item = T.StructType([T.StructField("description", S), T.StructField("classification", clasif),
+                         T.StructField("additionalClassifications", T.ArrayType(clasif))])
+    award = T.StructType([
+        T.StructField("id", S), T.StructField("date", S), T.StructField("status", S),
+        T.StructField("value", T.StructType([T.StructField("amount", T.DoubleType()),
+                                             T.StructField("currency", S)])),
+        T.StructField("suppliers", T.ArrayType(T.StructType([T.StructField("id", S), T.StructField("name", S)]))),
+        T.StructField("items", T.ArrayType(item)),
+    ])
+    party = T.StructType([T.StructField("id", S), T.StructField("roles", T.ArrayType(S)),
+                          T.StructField("address", T.StructType([T.StructField("department", S)]))])
+    return T.StructType([
+        T.StructField("ocid", S),
+        T.StructField("buyer", T.StructType([T.StructField("id", S), T.StructField("name", S)])),
+        T.StructField("parties", T.ArrayType(party)),
+        T.StructField("tender", T.StructType([T.StructField("title", S),
+                                              T.StructField("mainProcurementCategory", S)])),
+        T.StructField("awards", T.ArrayType(award)),
+    ])
 
 
 def pendientes() -> list[str]:

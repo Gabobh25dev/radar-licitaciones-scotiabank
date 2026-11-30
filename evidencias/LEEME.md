@@ -5,6 +5,7 @@ Los scripts escriben aquí las cifras que van al informe. Ninguna se escribe a m
 | Archivo | Lo genera | Sección del informe |
 |---|---|---|
 | `volumen_fuentes.csv` | `src/batch/volumen_fuentes.py` | 1.7 y 3.1 |
+| `../metadatos/ficha_procedencia.csv` | `src/batch/volumen_fuentes.py` (a partir de `metadatos/descargas.csv`) | 3.1 |
 | `batch_run_log.csv` | todos los scripts de `src/batch/` y `src/modelo/` | 3.2 a 3.5 |
 | `calidad_reglas.csv` | `src/batch/bronze_a_silver_ocds.py` y `src/batch/unir_ocds_sunat.py` | 3.4 |
 | `optimizacion_broadcast.csv` | `src/batch/unir_ocds_sunat.py --comparar` | 3.6 |
