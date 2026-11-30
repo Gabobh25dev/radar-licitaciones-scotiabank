@@ -1,0 +1,5 @@
+# Dependencias de la app (Streamlit Community Cloud). La app no ejecuta Spark.
+streamlit==1.67.0
+requests==2.34.2
+pandas==2.2.3
+pypdfium2==5.15.2
