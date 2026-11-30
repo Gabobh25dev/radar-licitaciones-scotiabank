@@ -130,9 +130,10 @@ def procesamiento(spark, rid: str, c):
     if perfil is not None:
         disponibles = [x for x in columnas_perfil if x in perfil.columns]
         ev = ev.join(perfil.select("id_proveedor", *disponibles), "id_proveedor", "left")
+    tipos = {"rubro_principal": "string", "es_mype": "boolean"}   # Parquet no admite columnas sin tipo
     for col_ in columnas_perfil:
         if col_ not in ev.columns:
-            ev = ev.withColumn(col_, F.lit(None))
+            ev = ev.withColumn(col_, F.lit(None).cast(tipos.get(col_, "double")))
 
     ruta_clasif = rutas.ruta("modelos", "clasificador_rubro")
     try:

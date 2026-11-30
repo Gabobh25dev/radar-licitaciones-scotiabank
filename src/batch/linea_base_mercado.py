@@ -29,17 +29,18 @@ def main(spark=None, anio: int = 2025):
         ll = adj.filter(F.col("departamento_cod") == depto)
         filas = (ll.groupBy("moneda").agg(F.count("*").alias("adjudicaciones"),
                                            F.countDistinct("id_proveedor").alias("proveedores"),
+                                           F.countDistinct("entidad").alias("entidades"),
                                            F.sum("monto").alias("monto"))
                  .orderBy("moneda").collect())
         archivo = rutas.ruta_local("evidencias", "linea_base_mercado.csv")
         with open(archivo, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["fecha_calculo", "anio", "departamento_cod", "criterio", "moneda",
-                        "adjudicaciones", "proveedores", "monto"])
+                        "adjudicaciones", "proveedores", "entidades", "monto"])
             for r in filas:
                 w.writerow([datetime.now().isoformat(timespec="seconds"), anio, depto,
                             "domicilio fiscal del proveedor (SUNAT)", r["moneda"], r["adjudicaciones"],
-                            r["proveedores"], r["monto"]])
+                            r["proveedores"], r["entidades"], r["monto"]])
         c.salida = sum(r["adjudicaciones"] for r in filas)
         c.detalle = f"anio={anio}; departamento={depto}"
     if propia:

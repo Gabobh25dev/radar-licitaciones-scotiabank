@@ -17,6 +17,8 @@ if not gh.configurado():
     aviso_sin_secretos()
     st.stop()
 
+if "request_id" in st.query_params:
+    st.session_state["request_id"] = st.query_params["request_id"]
 request_id = st.session_state.get("request_id", "")
 if request_id:
     resultado = gh.leer_json_lake(f"runs/{request_id}/resultado.json")

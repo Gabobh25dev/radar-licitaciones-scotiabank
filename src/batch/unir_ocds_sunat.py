@@ -6,7 +6,7 @@
 
 Uso:
   spark-submit --master yarn src/batch/unir_ocds_sunat.py                       # escribe silver/adjudicaciones
-  spark-submit --master yarn src/batch/unir_ocds_sunat.py --comparar --repeticiones 3
+  spark-submit --master yarn src/batch/unir_ocds_sunat.py --comparar --repeticiones 3 [--esperar]
 """
 import argparse
 import csv
@@ -84,11 +84,18 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--comparar", action="store_true")
     ap.add_argument("--repeticiones", type=int, default=3)
+    ap.add_argument("--esperar", action="store_true",
+                    help="al terminar, imprime el plan físico y deja la Spark UI abierta hasta pulsar Enter")
     a = ap.parse_args()
     if a.comparar:
         s = crear_spark("optimizacion_broadcast")
         with corrida_batch("optimizacion_broadcast"):
             comparar(s, a.repeticiones)
+        if a.esperar:
+            unido, _ = unir(s, "optimizado")
+            unido.write.mode("overwrite").format("noop").save()   # deja la consulta en la pestaña SQL
+            unido.explain(mode="formatted")
+            input("Spark UI abierta (pestaña SQL / DataFrame). Pulsa Enter para cerrar… ")
         s.stop()
     else:
         main()

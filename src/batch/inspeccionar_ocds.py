@@ -1,7 +1,7 @@
 """Imprime el esquema real de los archivos en bronze para completar src/batch/columnas_ocds.py.
 
 Uso (VM):
-  spark-submit --master yarn src/batch/inspeccionar_ocds.py            # OCDS (CSV o JSONL)
+  spark-submit --master yarn src/batch/inspeccionar_ocds.py            # OCDS (JSON Lines)
   spark-submit --master yarn src/batch/inspeccionar_ocds.py --sunat    # padrón de la SUNAT
 No muestra filas completas: solo columnas, tipos, porcentaje de nulos y un valor de ejemplo
 de las columnas cuyo nombre sugiere RUC, montos, fechas, clasificación o ubicación.
@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from pyspark.sql import functions as F  # noqa: E402
 
-from src.batch.columnas_ocds import LECTURA_OCDS, LECTURA_SUNAT  # noqa: E402
+from src.batch.columnas_ocds import LECTURA_SUNAT  # noqa: E402
 from src.comun import rutas  # noqa: E402
 from src.comun.spark import crear_spark  # noqa: E402
 
@@ -49,15 +49,11 @@ def main():
         df = spark.read.options(**LECTURA_SUNAT).option("recursiveFileLookup", "true").csv(ruta)
     else:
         ruta = rutas.ruta("ocds_crudo")
-        jsonl = spark.read.option("recursiveFileLookup", "true").text(ruta).limit(1).collect()
-        primera = jsonl[0][0].lstrip() if jsonl else ""
-        if primera.startswith("{"):
-            df = spark.read.option("recursiveFileLookup", "true").json(ruta)
-            print("Formato detectado: JSON / JSONL (campos anidados; ver el esquema completo abajo)")
-            df.printSchema()
-        else:
-            df = spark.read.options(**LECTURA_OCDS).option("recursiveFileLookup", "true").csv(ruta)
-            print("Formato detectado: CSV")
+        # La descarga masiva del OCDS es JSON Lines con gzip; se infiere el esquema de una muestra
+        df = (spark.read.option("recursiveFileLookup", "true").option("samplingRatio", "0.05")
+              .json(ruta))
+        print("Formato: JSON Lines (campos anidados; esquema completo abajo)")
+        df.printSchema()
     print(f"Ruta: {ruta}")
     print(f"Filas totales: {df.count()}")
     resumen(df)

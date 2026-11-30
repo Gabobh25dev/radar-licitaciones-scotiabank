@@ -22,6 +22,7 @@ tablas:
   # silver: datos limpios y validados
   ocds: silver/ocds
   sunat: silver/sunat
+  sunat_servicio: gold/sunat_servicio           # padrón sin nombres, solo lo que usa la capa de velocidad
   adjudicaciones: silver/adjudicaciones          # OCDS unido con SUNAT por id_proveedor
   rechazados: silver/rechazados
   eventos_acta: silver/eventos_acta
@@ -57,7 +58,12 @@ streaming:
 negocio:
   departamento_foco: "13"               # código de ubigeo de La Libertad
   porcentaje_garantia: 0.10             # garantía de fiel cumplimiento (Ley 32069 y su reglamento)
-  uit_soles: null                       # [CIFRA: UIT vigente en soles]; si es null no se evalúa el umbral de 50 UIT
+  uit_soles: 5500                       # UIT 2026 (Decreto Supremo N.º 301-2025-EF); si es null no se evalúa el umbral de 50 UIT
   umbral_uit_garantia: 50
   ventana_perfil_dias: 365
+  # Periodo analizado: adjudicaciones con fecha de buena pro dentro de este rango.
+  # Los archivos anuales del OCDS se agrupan por la última actualización del proceso, no por la
+  # fecha de adjudicación: para tener 2023-2025 completos se descargan los archivos 2023 a 2026.
+  periodo_inicio: "2023-01-01"
+  periodo_fin: "2025-12-31"
   horizonte_etiqueta_dias: 90

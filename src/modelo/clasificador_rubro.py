@@ -1,6 +1,6 @@
 """Clasificador de rubro con TF-IDF sobre la descripción del objeto, con etiquetas del propio OCDS.
 
-Etiqueta: la clasificación del ítem que publica el OCDS (columna «clasificacion» de silver).
+Etiqueta: segmento UNSPSC (2 dígitos) del primer ítem adjudicado, tal como lo publica el OCDS (columna «clasificacion»).
 Se entrenan las clases con al menos --min-ejemplos ejemplos; partición temporal (≤2024 / 2025).
 El modelo guardado no necesita la etiqueta para predecir: la capa de velocidad lo aplica a la
 descripción del acta y obtiene la columna rubro_predicho.
@@ -48,7 +48,7 @@ def main():
                                    minTokenLength=3)
         stop = StopWordsRemover(inputCol="tokens", outputCol="tokens_limpios",
                                 stopWords=StopWordsRemover.loadDefaultStopWords("spanish"))
-        tf = HashingTF(inputCol="tokens_limpios", outputCol="tf", numFeatures=1 << 18)
+        tf = HashingTF(inputCol="tokens_limpios", outputCol="tf", numFeatures=1 << 16)
         preparado = tf.transform(stop.transform(tokenizer.transform(train)))
         idf = IDF(inputCol="tf", outputCol="tfidf", minDocFreq=3).fit(preparado)
         indexador = StringIndexer(inputCol="clasificacion", outputCol="label").fit(train)

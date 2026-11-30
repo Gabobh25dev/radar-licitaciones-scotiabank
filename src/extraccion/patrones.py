@@ -7,7 +7,7 @@ Todas se aplican sobre el texto normalizado (espacios simples, sin saltos de pá
 """
 import re
 
-FLAGS = re.IGNORECASE | re.MULTILINE
+FLAGS = re.IGNORECASE | re.MULTILINE | re.DOTALL   # DOTALL: «.» cruza saltos de línea en las ventanas acotadas
 
 PATRONES = {
     "nomenclatura": [
@@ -23,6 +23,8 @@ PATRONES = {
     ],
     "ruc_ganador": [
         r"(?:postor\s+ganador|adjudicad[oa]\s+a|otorga(?:r)?\s+la\s+buena\s+pro\s+a)[^\n]{0,200}?r\.?\s*u\.?\s*c\.?\s*(?:n[°ºo\.]*)?\s*[:\-]?\s*(?P<v>\d{11})",
+        # antes del respaldo genérico: el primer RUC después de «buena pro» (la cabecera suele traer el RUC de la entidad)
+        r"buena\s+pro.{0,600}?(?<!\d)(?P<v>(?:10|15|16|17|20)\d{9})(?!\d)",
         r"r\.?\s*u\.?\s*c\.?\s*(?:n[°ºo\.]*)?\s*[:\-]?\s*(?P<v>\d{11})",
     ],
     "razon_social": [
@@ -31,6 +33,8 @@ PATRONES = {
     ],
     "monto": [
         r"monto\s+(?:adjudicado|total\s+adjudicado|ofertado)\s*[:\-]?\s*(?P<moneda>S/\.?|US\$|\$)?\s*(?P<v>[\d][\d\s.,]*\d)",
+        # antes del respaldo genérico: el primer importe después de «buena pro» (antes suele ir el valor estimado)
+        r"buena\s+pro.{0,600}?(?P<moneda>S/\.?|US\$)\s*(?P<v>[\d][\d\s.,]*\d)",
         r"(?P<moneda>S/\.?|US\$)\s*(?P<v>[\d][\d\s.,]*\d)",
     ],
     "fecha_buena_pro": [
