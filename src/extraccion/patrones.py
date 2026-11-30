@@ -1,0 +1,46 @@
+"""Expresiones regulares del acta de otorgamiento de la buena pro.
+
+Están en un solo lugar para ajustarlas con actas reales del SEACE: si un campo no se
+extrae bien, se corrige o se agrega una alternativa en la lista de ese campo. Se prueba
+cada patrón en orden y gana el primero que encuentra algo.
+Todas se aplican sobre el texto normalizado (espacios simples, sin saltos de página).
+"""
+import re
+
+FLAGS = re.IGNORECASE | re.MULTILINE
+
+PATRONES = {
+    "nomenclatura": [
+        r"nomenclatura\s*(?:del\s+procedimiento)?\s*[:\-]\s*(?P<v>[A-Z0-9][A-Z0-9\-/\.]{5,60})",
+        r"\b(?P<v>(?:AS|LP|CP|SIE|SM|CD|ADS|AMC|SCI|CPI|LPI)-[A-Z0-9\-/\.]{4,60})",
+    ],
+    "entidad": [
+        r"entidad\s*(?:contratante|convocante)?\s*[:\-]\s*(?P<v>[^\n]{5,150}?)(?:\s{2,}|\n|$)",
+        r"(?P<v>(?:MUNICIPALIDAD|GOBIERNO REGIONAL|UNIVERSIDAD|HOSPITAL|PROGRAMA|PROYECTO ESPECIAL|SEGURO SOCIAL|MINISTERIO)[^\n]{3,120}?)(?:\s{2,}|\n|$)",
+    ],
+    "item": [
+        r"[íi]tem\s*(?:n[°ºo\.]*)?\s*[:\-]?\s*(?P<v>\d{1,4})",
+    ],
+    "ruc_ganador": [
+        r"(?:postor\s+ganador|adjudicad[oa]\s+a|otorga(?:r)?\s+la\s+buena\s+pro\s+a)[^\n]{0,200}?r\.?\s*u\.?\s*c\.?\s*(?:n[°ºo\.]*)?\s*[:\-]?\s*(?P<v>\d{11})",
+        r"r\.?\s*u\.?\s*c\.?\s*(?:n[°ºo\.]*)?\s*[:\-]?\s*(?P<v>\d{11})",
+    ],
+    "razon_social": [
+        r"(?:postor\s+ganador|adjudicad[oa]\s+a|otorga(?:r)?\s+la\s+buena\s+pro\s+a)(?:\s+el\s+postor)?\s*[:\-]?\s*(?P<v>[^\n]{3,150}?)\s*(?:,|con\s+)?\s*r\.?\s*u\.?\s*c",
+        r"(?:raz[óo]n\s+social|postor)\s*[:\-]\s*(?P<v>[^\n]{3,150}?)(?:\s{2,}|\n|$)",
+    ],
+    "monto": [
+        r"monto\s+(?:adjudicado|total\s+adjudicado|ofertado)\s*[:\-]?\s*(?P<moneda>S/\.?|US\$|\$)?\s*(?P<v>[\d][\d\s.,]*\d)",
+        r"(?P<moneda>S/\.?|US\$)\s*(?P<v>[\d][\d\s.,]*\d)",
+    ],
+    "fecha_buena_pro": [
+        r"fecha\s+(?:de\s+(?:otorgamiento|la\s+buena\s+pro|adjudicaci[óo]n))\s*[:\-]?\s*(?P<v>\d{1,2}[/\-]\d{1,2}[/\-]\d{4})",
+        r"(?P<v>\d{1,2}[/\-]\d{1,2}[/\-]\d{4})",
+    ],
+    "descripcion": [
+        r"(?:descripci[óo]n\s+del\s+objeto|objeto\s+de\s+la\s+contrataci[óo]n|objeto\s+del\s+procedimiento)\s*[:\-]\s*(?P<v>[^\n]{5,400}?)(?:\s{2,}|\n|$)",
+        r"(?:contrataci[óo]n\s+de(?:l)?|adquisici[óo]n\s+de)\s+(?P<v>[^\n]{5,400}?)(?:\s{2,}|\n|$)",
+    ],
+}
+
+COMPILADOS = {campo: [re.compile(p, FLAGS) for p in lista] for campo, lista in PATRONES.items()}
