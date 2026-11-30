@@ -1,0 +1,33 @@
+# Entornos y cachés
+.venv/
+venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Datos: nunca se suben al repositorio (se obtienen de su fuente y se registran con SHA-256)
+data/
+lake/
+checkpoints/
+entrada_eventos/
+release/
+spark-warehouse/
+metastore_db/
+derby.log
+*.parquet
+*.zip
+*.txt.gz
+
+# Credenciales y secretos
+.streamlit/secrets.toml
+*.pem
+*.key
+gcp*.json
+credenciales*.json
+service_account*.json
+.env
+
+# Sistema
+.DS_Store
+Thumbs.db
