@@ -1,0 +1,15 @@
+# Pipeline (VM on-premise y GitHub Actions) · Python 3.11
+# La app de Streamlit tiene sus propias dependencias en app/requirements.txt
+pyspark==3.5.1
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==17.0.0
+PyYAML==6.0.4
+jsonschema==4.26.0
+requests==2.34.2
+pdfplumber==0.11.11
+kafka-python==2.3.3
+gspread==6.2.1
+google-auth==2.63.1
+matplotlib==3.9.2
+pytest==9.2.0
