@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resultado_acta.schema.json",
+  "title": "Resultado de una corrida de la capa de velocidad",
+  "description": "Contrato entre el workflow (rama lake, runs/<request_id>/resultado.json) y la app de Streamlit.",
+  "type": "object",
+  "required": ["request_id", "estado", "generado_en", "lead", "motivos_rechazo"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "estado": { "type": "string", "enum": ["lead", "rechazado", "revision_manual"] },
+    "generado_en": { "type": "string", "description": "Fecha y hora ISO 8601 (America/Lima)" },
+    "fuente_streaming": { "type": "string", "enum": ["kafka", "archivos"] },
+    "motivos_rechazo": { "type": "array", "items": { "type": "string" } },
+    "lead": {
+      "type": ["object", "null"],
+      "properties": {
+        "id_proveedor": { "type": "string", "description": "RUC 20 o hash del RUC 10" },
+        "empresa": { "type": "string" },
+        "entidad": { "type": ["string", "null"] },
+        "nomenclatura": { "type": ["string", "null"] },
+        "monto": { "type": ["number", "null"] },
+        "moneda": { "type": ["string", "null"] },
+        "garantia_estimada": { "type": ["number", "null"] },
+        "garantia_aplica": { "type": ["boolean", "null"] },
+        "producto_sugerido": { "type": "string" },
+        "probabilidad": { "type": ["number", "null"] },
+        "prioridad": { "type": "string", "enum": ["alta", "media", "baja", "sin_modelo"] },
+        "rubro": { "type": ["string", "null"] },
+        "departamento": { "type": ["string", "null"] },
+        "provincia": { "type": ["string", "null"] },
+        "historial": { "type": ["object", "null"] }
+      }
+    }
+  }
+}

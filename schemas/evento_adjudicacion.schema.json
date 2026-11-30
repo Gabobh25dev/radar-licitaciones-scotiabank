@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evento_adjudicacion.schema.json",
+  "title": "Evento de adjudicación extraído de un acta de otorgamiento de la buena pro",
+  "description": "Contrato entre la extracción (src/extraccion) y el procesamiento (Kafka y Spark). Si el PDF no tiene texto, estado = revision_manual y los campos no extraídos van en null; nunca se completan a mano.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "nomenclatura", "entidad", "item", "ruc_ganador", "razon_social", "monto", "moneda",
+    "fecha_buena_pro", "descripcion", "estado", "sha256_pdf", "request_id"
+  ],
+  "properties": {
+    "nomenclatura": { "type": ["string", "null"], "description": "Nomenclatura del procedimiento de selección" },
+    "entidad": { "type": ["string", "null"], "description": "Entidad contratante" },
+    "item": { "type": ["string", "null"], "description": "Número o nombre del ítem adjudicado" },
+    "ruc_ganador": { "type": ["string", "null"], "pattern": "^[0-9]{11}$", "description": "RUC del postor ganador con dígito verificador válido" },
+    "razon_social": { "type": ["string", "null"], "description": "Nombre o razón social del postor ganador" },
+    "monto": { "type": ["number", "null"], "minimum": 0, "description": "Monto adjudicado" },
+    "moneda": { "type": ["string", "null"], "enum": ["PEN", "USD", null] },
+    "fecha_buena_pro": { "type": ["string", "null"], "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "descripcion": { "type": ["string", "null"], "description": "Descripción del objeto de la contratación" },
+    "estado": { "type": "string", "enum": ["extraido", "revision_manual"] },
+    "sha256_pdf": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "request_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{6,64}$" }
+  }
+}

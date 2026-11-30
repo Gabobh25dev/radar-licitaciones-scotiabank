@@ -1,0 +1,63 @@
+# Contrato de rutas del radar de adjudicaciones.
+# Todos los scripts leen sus rutas de este archivo; ninguno tiene rutas escritas a mano.
+# El perfil se elige con la variable de entorno RADAR_PERFIL:
+#   RADAR_PERFIL=hdfs  -> VM on-premise (capa batch)
+#   RADAR_PERFIL=local -> runner de GitHub Actions o pruebas locales (capa de velocidad)
+# Cambiar de almacenamiento (por ejemplo, a s3a://bucket/radar) solo exige otro perfil aquí.
+
+perfil_por_defecto: local
+
+perfiles:
+  hdfs:
+    raiz: hdfs://localhost:9000/radar   # VM on-premise
+  local:
+    raiz: lake                          # runner de GitHub Actions (relativa a la raíz del repo)
+
+# Tablas del lago, relativas a la raíz del perfil activo.
+tablas:
+  # bronze: originales sin modificar
+  ocds_crudo: bronze/ocds
+  sunat_crudo: bronze/sunat
+  actas: bronze/actas
+  # silver: datos limpios y validados
+  ocds: silver/ocds
+  sunat: silver/sunat
+  adjudicaciones: silver/adjudicaciones          # OCDS unido con SUNAT por id_proveedor
+  rechazados: silver/rechazados
+  eventos_acta: silver/eventos_acta
+  eventos_enriquecidos: silver/eventos_enriquecidos
+  # gold: vistas para el negocio y los modelos
+  perfil_proveedor: gold/perfil_proveedor
+  hecho_adjudicacion: gold/hecho_adjudicacion
+  dim_proveedor: gold/dim_proveedor
+  dim_entidad: gold/dim_entidad
+  dim_tiempo: gold/dim_tiempo
+  dim_rubro: gold/dim_rubro
+  dim_ubicacion: gold/dim_ubicacion
+  dataset_modelo: gold/dataset_modelo
+  leads: gold/leads
+  modelos: gold/modelos
+  # prueba de escalabilidad: fuera de silver y gold, nunca alimenta el análisis
+  escalabilidad: escalabilidad
+  # capa de velocidad: una carpeta por corrida (se publica en la rama lake)
+  runs: runs
+
+# Carpetas que siempre son locales (dentro del repositorio)
+locales:
+  evidencias: evidencias
+  metadatos: metadatos
+  release: release
+
+streaming:
+  topico: adjudicaciones-pdf
+  bootstrap: localhost:9092
+  entrada_archivos: entrada_eventos     # plan B: fuente de archivos con el mismo esquema
+  checkpoint: checkpoints
+
+negocio:
+  departamento_foco: "13"               # código de ubigeo de La Libertad
+  porcentaje_garantia: 0.10             # garantía de fiel cumplimiento (Ley 32069 y su reglamento)
+  uit_soles: null                       # [CIFRA: UIT vigente en soles]; si es null no se evalúa el umbral de 50 UIT
+  umbral_uit_garantia: 50
+  ventana_perfil_dias: 365
+  horizonte_etiqueta_dias: 90
