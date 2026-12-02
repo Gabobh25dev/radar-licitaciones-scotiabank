@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "fecha": "2026-12-02T17:35:00-05:00",
+    "request_id": "acta-20261202-173303-1cc009",
+    "empresa": null,
+    "entidad": null,
+    "monto": 365607.36,
+    "moneda": "PEN",
+    "producto_sugerido": "Carta fianza",
+    "prioridad": "sin_modelo",
+    "probabilidad": null,
+    "rubro": "50",
+    "provincia": "1301"
+  }
+]

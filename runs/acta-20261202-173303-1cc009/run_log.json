@@ -1,0 +1,82 @@
+[
+  {
+    "request_id": "acta-20261202-173303-1cc009",
+    "etapa": "1 Ingreso",
+    "inicio": "2026-12-02T17:33:54-05:00",
+    "fin": "2026-12-02T17:33:57-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "sha256=0879b3bdeba3c977; release=gold-v1"
+  },
+  {
+    "request_id": "acta-20261202-173303-1cc009",
+    "etapa": "2 Extracción",
+    "inicio": "2026-12-02T17:33:57-05:00",
+    "fin": "2026-12-02T17:33:57-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "estado=extraido"
+  },
+  {
+    "request_id": "acta-20261202-173303-1cc009",
+    "etapa": "3 Limpieza",
+    "inicio": "2026-12-02T17:34:04-05:00",
+    "fin": "2026-12-02T17:34:13-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "fuente=kafka"
+  },
+  {
+    "request_id": "acta-20261202-173303-1cc009",
+    "etapa": "4 Procesamiento",
+    "inicio": "2026-12-02T17:34:17-05:00",
+    "fin": "2026-12-02T17:34:35-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "rechazados=0; motivos=-"
+  },
+  {
+    "request_id": "acta-20261202-173303-1cc009",
+    "etapa": "5 Almacenamiento",
+    "inicio": "2026-12-02T17:34:38-05:00",
+    "fin": "2026-12-02T17:34:44-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "parquet snappy; aceptados=1; rechazados=0"
+  },
+  {
+    "request_id": "acta-20261202-173303-1cc009",
+    "etapa": "6 Análisis",
+    "inicio": "2026-12-02T17:34:47-05:00",
+    "fin": "2026-12-02T17:34:53-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "modelo=sin_modelo"
+  },
+  {
+    "request_id": "acta-20261202-173303-1cc009",
+    "etapa": "7 Resultados",
+    "inicio": "2026-12-02T17:34:57-05:00",
+    "fin": "2026-12-02T17:35:01-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "estado=lead"
+  },
+  {
+    "request_id": "acta-20261202-173303-1cc009",
+    "etapa": "8 Publicación",
+    "inicio": "2026-12-02T17:35:06-05:00",
+    "fin": "2026-12-02T17:35:06-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "rama lake: runs/<request_id>/"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "monto": 365607.36,
+    "moneda": "PEN",
+    "fecha_buena_pro": "2026-10-02",
+    "descripcion": "TARROS DE LECHE",
+    "estado_extraccion": "extraido",
+    "sha256_pdf": "0879b3bdeba3c977d1adf36b5fdc4aa997c579499659dbaff4f91a513957cf34",
+    "kafka_topico": "adjudicaciones-pdf",
+    "kafka_particion": 0,
+    "kafka_offset": 0,
+    "ruc_valido": true,
+    "es_persona_natural": false,
+    "procesado_en": "2026-12-02T17:34:07.646-05:00",
+    "request_id": "acta-20261202-173303-1cc009",
+    "estado": "ACTIVO",
+    "condicion": "HABIDO",
+    "ubigeo": "130104",
+    "departamento_cod": "13",
+    "provincia_cod": "1301",
+    "n_adj_365": 12,
+    "monto_365": 8558461.79,
+    "entidades_365": 7,
+    "n_adj_90": 1,
+    "dias_desde_ultima": 1,
+    "rubro_principal": "50",
+    "rubro": "50",
+    "motivos_rechazo": []
+  }
+]
