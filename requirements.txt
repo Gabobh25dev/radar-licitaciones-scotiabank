@@ -13,3 +13,5 @@ gspread==6.2.1
 google-auth==2.63.1
 matplotlib==3.9.2
 pytest==9.2.0
+nbconvert==7.17.2
+ipykernel==7.4.0

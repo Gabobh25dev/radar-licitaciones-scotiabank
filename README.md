@@ -124,6 +124,7 @@ spark-submit --master yarn src/modelo/features.py
 spark-submit --master yarn src/modelo/entrenar.py
 spark-submit --master yarn src/modelo/clasificador_rubro.py
 spark-submit --master yarn src/modelo/evaluar.py            # imprime la tabla de métricas del informe
+jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb   # gráficos del EDA en evidencias/eda/
 
 # 6. Publicar la vista gold para la capa de velocidad
 python -m src.batch.empaquetar_gold
