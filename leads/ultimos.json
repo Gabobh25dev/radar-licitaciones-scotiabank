@@ -24,5 +24,18 @@
     "probabilidad": 0.8640865951381091,
     "rubro": "50",
     "provincia": "1301"
+  },
+  {
+    "fecha": "2026-12-02T18:28:21-05:00",
+    "request_id": "acta-20261202-182644-dfa965",
+    "empresa": "INFORMATICA DELTA S.A.C",
+    "entidad": null,
+    "monto": 31240.0,
+    "moneda": "USD",
+    "producto_sugerido": "Carta fianza",
+    "prioridad": "baja",
+    "probabilidad": 0.1142055263447923,
+    "rubro": "43",
+    "provincia": "1501"
   }
 ]
