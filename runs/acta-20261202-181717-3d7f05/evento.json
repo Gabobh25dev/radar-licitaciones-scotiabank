@@ -1,0 +1,14 @@
+{
+  "nomenclatura": null,
+  "entidad": null,
+  "item": null,
+  "ruc_ganador": "20602387888",
+  "razon_social": null,
+  "monto": 365607.36,
+  "moneda": "PEN",
+  "fecha_buena_pro": "2026-10-02",
+  "descripcion": "TARROS DE LECHE",
+  "estado": "extraido",
+  "sha256_pdf": "0879b3bdeba3c977d1adf36b5fdc4aa997c579499659dbaff4f91a513957cf34",
+  "request_id": "acta-20261202-181717-3d7f05"
+}

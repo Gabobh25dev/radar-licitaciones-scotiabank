@@ -1,0 +1,31 @@
+{
+  "request_id": "acta-20261202-181717-3d7f05",
+  "estado": "lead",
+  "generado_en": "2026-12-02T18:19:18-05:00",
+  "fuente_streaming": "kafka",
+  "motivos_rechazo": [],
+  "lead": {
+    "id_proveedor": "20602387888",
+    "empresa": null,
+    "entidad": null,
+    "nomenclatura": null,
+    "monto": 365607.36,
+    "moneda": "PEN",
+    "garantia_estimada": 36560.74,
+    "garantia_aplica": true,
+    "producto_sugerido": "Carta fianza",
+    "probabilidad": 0.8640865951381091,
+    "prioridad": "alta",
+    "rubro": "50",
+    "departamento": "13",
+    "provincia": "1301",
+    "historial": {
+      "n_adj_365": 12.0,
+      "monto_365": "8558461.79",
+      "entidades_365": 7.0,
+      "n_adj_90": 1.0,
+      "dias_desde_ultima": 1.0,
+      "rubro_principal": "50"
+    }
+  }
+}
