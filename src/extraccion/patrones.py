@@ -15,6 +15,7 @@ PATRONES = {
         r"\b(?P<v>(?:AS|LP|CP|SIE|SM|CD|ADS|AMC|SCI|CPI|LPI)-[A-Z0-9\-/\.]{4,60})",
     ],
     "entidad": [
+        r"^[ \t]*(?P<v>UNIDAD[ \t]+DE[ \t]+GESTI[ÓO]N[ \t]+EDUCATIVA[ \t]+LOCAL[ \t]+[^\n]{2,100})[ \t]*$",
         r"entidad\s*(?:contratante|convocante)?\s*[:\-]\s*(?P<v>[^\n]{5,150}?)(?:\s{2,}|\n|$)",
         r"(?P<v>(?:MUNICIPALIDAD|GOBIERNO REGIONAL|UNIVERSIDAD|HOSPITAL|PROGRAMA|PROYECTO ESPECIAL|SEGURO SOCIAL|MINISTERIO)[^\n]{3,120}?)(?:\s{2,}|\n|$)",
     ],
@@ -28,6 +29,7 @@ PATRONES = {
         r"r\.?\s*u\.?\s*c\.?\s*(?:n[°ºo\.]*)?\s*[:\-]?\s*(?P<v>\d{11})",
     ],
     "razon_social": [
+        r"otorgar\s+la\s+buena\s+pro.{0,1500}?\bal\s+postor\s+(?P<v>[^\n]{3,150}?)\s*,?\s+con\s+r\.?\s*u\.?\s*c\.?\s*(?:n[°ºo\.]*)?\s*[:\-]?\s*\d{11}",
         r"(?:postor\s+ganador|adjudicad[oa]\s+a|otorga(?:r)?\s+la\s+buena\s+pro\s+a)(?:\s+el\s+postor)?\s*[:\-]?\s*(?P<v>[^\n]{3,150}?)\s*(?:,|con\s+)?\s*r\.?\s*u\.?\s*c",
         r"(?:raz[óo]n\s+social|postor)\s*[:\-]\s*(?P<v>[^\n]{3,150}?)(?:\s{2,}|\n|$)",
     ],
@@ -43,6 +45,7 @@ PATRONES = {
         r"(?P<v>\d{1,2}[/\-]\d{1,2}[/\-]\d{4})",
     ],
     "descripcion": [
+        r"\bobjeto\s+de\s+convocatoria\s+es\s+(?:la\s+|el\s+)?(?P<v>.{5,1000}?)(?=,\s*a\s+efectos\b)",
         r"(?:descripci[óo]n\s+del\s+objeto|objeto\s+de\s+la\s+contrataci[óo]n|objeto\s+del\s+procedimiento)\s*[:\-]\s*(?P<v>[^\n]{5,400}?)(?:\s{2,}|\n|$)",
         r"(?:contrataci[óo]n\s+de(?:l)?|adquisici[óo]n\s+de)\s+(?P<v>[^\n]{5,400}?)(?:\s{2,}|\n|$)",
     ],
