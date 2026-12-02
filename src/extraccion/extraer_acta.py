@@ -67,6 +67,14 @@ def convertir_monto(texto: str) -> float | None:
 
 
 def convertir_fecha(texto: str) -> str | None:
+    literal = re.fullmatch(r"(\d{1,2})\s+de\s+([a-záéíóú]+)\s+del?\s+(\d{4})", texto.strip(), re.I)
+    if literal:
+        meses = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+        d, mes, y = literal.groups()
+        try:
+            return date(int(y), meses.index(mes.lower()) + 1, int(d)).isoformat()
+        except ValueError:
+            return None
     m = re.match(r"(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})", texto)
     if not m:
         return None

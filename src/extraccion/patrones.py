@@ -38,6 +38,7 @@ PATRONES = {
         r"(?P<moneda>S/\.?|US\$)\s*(?P<v>[\d][\d\s.,]*\d)",
     ],
     "fecha_buena_pro": [
+        r"(?:d[ií]a|fecha(?:\s+de\s+otorgamiento)?)\s*:?\s*(?P<v>\d{1,2}\s+de\s+[a-záéíóú]+\s+del?\s+\d{4})",
         r"fecha\s+(?:de\s+(?:otorgamiento|la\s+buena\s+pro|adjudicaci[óo]n))\s*[:\-]?\s*(?P<v>\d{1,2}[/\-]\d{1,2}[/\-]\d{4})",
         r"(?P<v>\d{1,2}[/\-]\d{1,2}[/\-]\d{4})",
     ],
