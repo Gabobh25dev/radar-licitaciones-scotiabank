@@ -174,7 +174,7 @@ def almacenamiento(spark, rid: str, c):
     rech = todo.filter(F.size("motivos_rechazo") > 0)
     ok.write.mode("overwrite").partitionBy("request_id").parquet(rutas.ruta("eventos_enriquecidos"))
     rech.write.mode("overwrite").partitionBy("request_id").parquet(rutas.ruta("rechazados", "acta"))
-    guardados = spark.read.parquet(rutas.ruta("eventos_enriquecidos")).filter(F.col("request_id") == rid).count()
+    guardados = spark.read.parquet(rutas.ruta("eventos_enriquecidos")).filter(F.col("request_id") == rid).count() if not ok.isEmpty() else 0
     c.salida = guardados
     c.detalle = f"parquet snappy; aceptados={guardados}; rechazados={rech.count()}"
 
