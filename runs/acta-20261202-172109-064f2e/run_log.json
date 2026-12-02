@@ -1,0 +1,82 @@
+[
+  {
+    "request_id": "acta-20261202-172109-064f2e",
+    "etapa": "1 Ingreso",
+    "inicio": "2026-12-02T17:21:57-05:00",
+    "fin": "2026-12-02T17:21:59-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "sha256=0879b3bdeba3c977; release=sin_release"
+  },
+  {
+    "request_id": "acta-20261202-172109-064f2e",
+    "etapa": "2 Extracción",
+    "inicio": "2026-12-02T17:21:59-05:00",
+    "fin": "2026-12-02T17:21:59-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "estado=extraido"
+  },
+  {
+    "request_id": "acta-20261202-172109-064f2e",
+    "etapa": "3 Limpieza",
+    "inicio": "2026-12-02T17:22:07-05:00",
+    "fin": "2026-12-02T17:22:15-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "fuente=kafka"
+  },
+  {
+    "request_id": "acta-20261202-172109-064f2e",
+    "etapa": "4 Procesamiento",
+    "inicio": "2026-12-02T17:22:19-05:00",
+    "fin": "2026-12-02T17:22:27-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 0,
+    "estado": "ok",
+    "detalle": "rechazados=1; motivos=fecha_futura_o_nula,sin_coincidencia_sunat"
+  },
+  {
+    "request_id": "acta-20261202-172109-064f2e",
+    "etapa": "5 Almacenamiento",
+    "inicio": "2026-12-02T17:22:30-05:00",
+    "fin": "2026-12-02T17:22:35-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 0,
+    "estado": "ok",
+    "detalle": "parquet snappy; aceptados=0; rechazados=1"
+  },
+  {
+    "request_id": "acta-20261202-172109-064f2e",
+    "etapa": "6 Análisis",
+    "inicio": "2026-12-02T17:22:38-05:00",
+    "fin": "2026-12-02T17:22:42-05:00",
+    "filas_entrada": 0,
+    "filas_salida": 0,
+    "estado": "ok",
+    "detalle": "sin eventos aceptados"
+  },
+  {
+    "request_id": "acta-20261202-172109-064f2e",
+    "etapa": "7 Resultados",
+    "inicio": "2026-12-02T17:22:47-05:00",
+    "fin": "2026-12-02T17:22:49-05:00",
+    "filas_entrada": 0,
+    "filas_salida": 0,
+    "estado": "ok",
+    "detalle": "estado=rechazado"
+  },
+  {
+    "request_id": "acta-20261202-172109-064f2e",
+    "etapa": "8 Publicación",
+    "inicio": "2026-12-02T17:22:53-05:00",
+    "fin": "2026-12-02T17:22:53-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "rama lake: runs/<request_id>/"
+  }
+]
