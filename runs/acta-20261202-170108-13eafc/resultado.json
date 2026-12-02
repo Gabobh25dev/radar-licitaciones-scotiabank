@@ -1,0 +1,14 @@
+{
+  "request_id": "acta-20261202-170108-13eafc",
+  "estado": "revision_manual",
+  "generado_en": "2026-12-02T17:03:09-05:00",
+  "fuente_streaming": "kafka",
+  "motivos_rechazo": [
+    "acta_en_revision_manual",
+    "fecha_futura_o_nula",
+    "monto_no_positivo",
+    "ruc_invalido",
+    "sin_coincidencia_sunat"
+  ],
+  "lead": null
+}

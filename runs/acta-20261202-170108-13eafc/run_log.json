@@ -1,0 +1,82 @@
+[
+  {
+    "request_id": "acta-20261202-170108-13eafc",
+    "etapa": "1 Ingreso",
+    "inicio": "2026-12-02T17:02:07-05:00",
+    "fin": "2026-12-02T17:02:08-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "sha256=7b051c8c4a33fdb1; release=sin_release"
+  },
+  {
+    "request_id": "acta-20261202-170108-13eafc",
+    "etapa": "2 Extracción",
+    "inicio": "2026-12-02T17:02:08-05:00",
+    "fin": "2026-12-02T17:02:08-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "estado=revision_manual"
+  },
+  {
+    "request_id": "acta-20261202-170108-13eafc",
+    "etapa": "3 Limpieza",
+    "inicio": "2026-12-02T17:02:23-05:00",
+    "fin": "2026-12-02T17:02:33-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "fuente=kafka"
+  },
+  {
+    "request_id": "acta-20261202-170108-13eafc",
+    "etapa": "4 Procesamiento",
+    "inicio": "2026-12-02T17:02:36-05:00",
+    "fin": "2026-12-02T17:02:45-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 0,
+    "estado": "ok",
+    "detalle": "rechazados=1; motivos=acta_en_revision_manual,fecha_futura_o_nula,monto_no_positivo,ruc_invalido,sin_coincidencia_sunat"
+  },
+  {
+    "request_id": "acta-20261202-170108-13eafc",
+    "etapa": "5 Almacenamiento",
+    "inicio": "2026-12-02T17:02:49-05:00",
+    "fin": "2026-12-02T17:02:54-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 0,
+    "estado": "ok",
+    "detalle": "parquet snappy; aceptados=0; rechazados=1"
+  },
+  {
+    "request_id": "acta-20261202-170108-13eafc",
+    "etapa": "6 Análisis",
+    "inicio": "2026-12-02T17:02:58-05:00",
+    "fin": "2026-12-02T17:03:02-05:00",
+    "filas_entrada": 0,
+    "filas_salida": 0,
+    "estado": "ok",
+    "detalle": "sin eventos aceptados"
+  },
+  {
+    "request_id": "acta-20261202-170108-13eafc",
+    "etapa": "7 Resultados",
+    "inicio": "2026-12-02T17:03:07-05:00",
+    "fin": "2026-12-02T17:03:09-05:00",
+    "filas_entrada": 0,
+    "filas_salida": 0,
+    "estado": "ok",
+    "detalle": "estado=revision_manual"
+  },
+  {
+    "request_id": "acta-20261202-170108-13eafc",
+    "etapa": "8 Publicación",
+    "inicio": "2026-12-02T17:03:14-05:00",
+    "fin": "2026-12-02T17:03:14-05:00",
+    "filas_entrada": 1,
+    "filas_salida": 1,
+    "estado": "ok",
+    "detalle": "rama lake: runs/<request_id>/"
+  }
+]

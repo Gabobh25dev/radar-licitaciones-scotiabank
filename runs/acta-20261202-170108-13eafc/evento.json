@@ -1,0 +1,14 @@
+{
+  "nomenclatura": null,
+  "entidad": null,
+  "item": null,
+  "ruc_ganador": null,
+  "razon_social": null,
+  "monto": null,
+  "moneda": null,
+  "fecha_buena_pro": null,
+  "descripcion": null,
+  "estado": "revision_manual",
+  "sha256_pdf": "7b051c8c4a33fdb1fa9d1bb898d03f2a7afecfa531c0727800f2d51e5fdcd6c3",
+  "request_id": "acta-20261202-170108-13eafc"
+}

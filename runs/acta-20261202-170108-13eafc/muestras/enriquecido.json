@@ -1,0 +1,19 @@
+[
+  {
+    "estado_extraccion": "revision_manual",
+    "sha256_pdf": "7b051c8c4a33fdb1fa9d1bb898d03f2a7afecfa531c0727800f2d51e5fdcd6c3",
+    "kafka_topico": "adjudicaciones-pdf",
+    "kafka_particion": 0,
+    "kafka_offset": 0,
+    "ruc_valido": false,
+    "procesado_en": "2026-12-02T17:02:27.013-05:00",
+    "request_id": "acta-20261202-170108-13eafc",
+    "motivos_rechazo": [
+      "acta_en_revision_manual",
+      "ruc_invalido",
+      "monto_no_positivo",
+      "fecha_futura_o_nula",
+      "sin_coincidencia_sunat"
+    ]
+  }
+]

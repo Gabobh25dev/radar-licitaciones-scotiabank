@@ -1,0 +1,8 @@
+{
+  "request_id": "acta-20261202-170108-13eafc",
+  "sha256_pdf": "7b051c8c4a33fdb1fa9d1bb898d03f2a7afecfa531c0727800f2d51e5fdcd6c3",
+  "bytes": 816352,
+  "llegada": "2026-12-02T17:02:08-05:00",
+  "bronze": "bronze/actas/fecha=2026-12-02/7b051c8c4a33fdb1fa9d1bb898d03f2a7afecfa531c0727800f2d51e5fdcd6c3.pdf",
+  "release_gold": "sin_release"
+}
