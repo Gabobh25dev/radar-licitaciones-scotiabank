@@ -1,0 +1,11 @@
+{
+  "request_id": "acta-20261202-172656-971d68",
+  "estado": "rechazado",
+  "generado_en": "2026-12-02T17:28:37-05:00",
+  "fuente_streaming": "kafka",
+  "motivos_rechazo": [
+    "fecha_futura_o_nula",
+    "sin_coincidencia_sunat"
+  ],
+  "lead": null
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "monto": 31240.0,
+    "moneda": "USD",
+    "descripcion": "LICENCIAS DE SOFTWARE OPERACIONAL”",
+    "estado_extraccion": "extraido",
+    "sha256_pdf": "1a1514ede464e9c143b7a39bfc6b88d87513e11e0b222f5c0eb40ba745cdf495",
+    "kafka_topico": "adjudicaciones-pdf",
+    "kafka_particion": 0,
+    "kafka_offset": 0,
+    "ruc_valido": true,
+    "es_persona_natural": false,
+    "empresa": "INFORMATICA DELTA S.A.C",
+    "procesado_en": "2026-12-02T17:28:03.897-05:00",
+    "request_id": "acta-20261202-172656-971d68",
+    "motivos_rechazo": [
+      "fecha_futura_o_nula",
+      "sin_coincidencia_sunat"
+    ]
+  }
+]

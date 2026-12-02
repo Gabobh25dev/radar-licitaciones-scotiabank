@@ -1,0 +1,7 @@
+{
+  "fuente": "kafka",
+  "topico": "adjudicaciones-pdf",
+  "particion": 0,
+  "offset": 0,
+  "clave": "acta-20261202-172656-971d68"
+}
