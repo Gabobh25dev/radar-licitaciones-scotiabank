@@ -1,0 +1,20 @@
+{
+  "reglas_evaluadas": [
+    "acta_en_revision_manual",
+    "ruc_invalido",
+    "monto_no_positivo",
+    "fecha_futura_o_nula",
+    "sin_coincidencia_sunat",
+    "contribuyente_no_activo",
+    "domicilio_no_habido"
+  ],
+  "aceptados": 0,
+  "rechazados": 1,
+  "motivos": [
+    "acta_en_revision_manual",
+    "fecha_futura_o_nula",
+    "monto_no_positivo",
+    "ruc_invalido",
+    "sin_coincidencia_sunat"
+  ]
+}
